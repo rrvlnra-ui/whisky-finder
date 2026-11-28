@@ -2,7 +2,7 @@
    The app (page, distillery list, Dram Finder data, icons, fonts) and the label reader are
    cached so the app opens without a connection. Rating sources always need
    the network. Change VERSION whenever you upload new files. */
-const VERSION = 'wf-v2';
+const VERSION = 'wf-v3';
 const SHELL = ['./', './index.html', './distilleries.js', './dram-data.js', './manifest.webmanifest',
   './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-512.png', './icons/favicon-32.png'];
