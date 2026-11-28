@@ -1323,7 +1323,11 @@ document.querySelector('.tabs').addEventListener('click', e => { const b = e.tar
 /* ---------- start ---------- */
 function netState(){ $('offline').hidden = navigator.onLine !== false; }
 addEventListener('online', netState); addEventListener('offline', netState); netState();
-if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => {
+  const had = !!navigator.serviceWorker.controller; let done = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !done){ done = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(r => r.update()).catch(() => {});
+});
 selectTab(store.get('wf-tab', 'find'));
 renderFind(); fillList(); loadTastings();
 </script>

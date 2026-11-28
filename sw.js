@@ -2,14 +2,15 @@
    The app (page, distillery list, Dram Finder data, icons, fonts) and the label reader are
    cached so the app opens without a connection. Rating sources always need
    the network. Change VERSION whenever you upload new files. */
-const VERSION = 'wf-v3';
+const VERSION = 'wf-v4';
 const SHELL = ['./', './index.html', './distilleries.js', './dram-data.js', './manifest.webmanifest',
   './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-512.png', './icons/favicon-32.png'];
 const RUNTIME = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache:'reload' skips the browser's HTTP cache so a new version never stores old files.
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, {cache:'reload'})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
@@ -22,7 +23,7 @@ self.addEventListener('fetch', e => {
   if (url.origin === location.origin){
     if (req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/distilleries.js') || url.pathname.endsWith('/dram-data.js')){
       // Network first so updates arrive; cache when offline.
-      e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req.mode === 'navigate' ? './index.html' : req, copy)); return res; })
+      e.respondWith(fetch(req, {cache:'no-cache'}).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req.mode === 'navigate' ? './index.html' : req, copy)); return res; })
         .catch(() => caches.match(req.mode === 'navigate' ? './index.html' : req)));
       return;
     }
