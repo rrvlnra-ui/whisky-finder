@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Whisky Ratings Finder</title>
-<meta name="description" content="Search whisky ratings by name or bottle photo, browse 650 bottles with critic scores, medals and prices, and keep your own tasting log.">
+<meta name="description" content="Search whisky ratings by name or bottle photo, browse 720 bottles with critic scores, medals and prices, and keep your own tasting log.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -238,6 +238,12 @@ input[type=range]{width:100%;accent-color:var(--amber);height:28px}
 .drawer:not([hidden]) ~ .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 /* dram finder */
 .dr-views{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.dr-ctabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1.5px solid var(--line);margin-bottom:14px}
+.dr-ctabs::-webkit-scrollbar{display:none}
+.dr-ctab{border:0;background:none;padding:8px 12px 7px;font:inherit;font-weight:600;font-size:14.5px;color:var(--ink-3);border-bottom:2.5px solid transparent;margin-bottom:-1.5px;cursor:pointer;white-space:nowrap}
+.dr-ctab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--amber)}
+.dr-ctab .dr-n{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--ink-3);margin-left:4px}
+.dr-ctab:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
 .dr-search input{height:52px;font-size:18px;border:1.5px solid var(--amber)}
 .dr-filters{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
 .dr-fwrap{margin-top:14px}
@@ -317,7 +323,7 @@ footer{color:var(--ink-3);font-size:13px;padding-block:0 40px}
 <header class="wrap">
   <div class="eyebrow">Scotch · Japanese · Australian <span class="offline" id="offline" hidden>· Offline</span></div>
   <h1>Whisky Ratings Finder</h1>
-  <p class="lede">Look up any bottle across critics, competitions, community scores and retailers, by name or from a photo of the label. Browse about 650 bottles in Dram Finder with their scores, medals and prices, and keep your own tasting notes alongside.</p>
+  <p class="lede">Look up any bottle across critics, competitions, community scores and retailers, by name or from a photo of the label. Browse about 720 bottles in Dram Finder with their scores, medals and prices, and keep your own tasting notes alongside.</p>
 </header>
 
 <nav class="tabs" aria-label="Sections">
@@ -397,6 +403,7 @@ footer{color:var(--ink-3);font-size:13px;padding-block:0 40px}
     </div>
 
     <div id="dWhiskies">
+      <div class="dr-ctabs" role="tablist" aria-label="Whiskies by country" id="dGroups"></div>
       <label class="f dr-search">Search bottles, distilleries, towns or awards
         <input id="dq" type="search" placeholder="Try Islay, Lagavulin, Tasmania, rye or World's Best" autocomplete="off" enterkeyhint="search">
       </label>
@@ -1093,7 +1100,7 @@ $('bands').innerHTML = BANDS.map((b, i) => {
 }).join('');
 
 /* =====================================================================
-   DRAM FINDER: about 650 bottles with critic and community scores,
+   DRAM FINDER: about 720 bottles with critic and community scores,
    competition medals, retailer prices and a bottler/shop directory.
    Data lives in dram-data.js (a snapshot of the Dram Finder artifact).
    ===================================================================== */
@@ -1144,7 +1151,13 @@ function dramMatch(q){
   return best ? best.w : null;
 }
 const dstate = {q:'', country:new Set(), region:new Set(), type:new Set(), peat:new Set(), award:new Set(), comp:new Set(), sort:store.get('wf-dsort', 'name'), limit:30, more:new Set(),
-  view:'whiskies', sq:'', kind:new Set(), scountry:new Set(), rendered:false};
+  view:'whiskies', sq:'', kind:new Set(), scountry:new Set(), rendered:false, group:store.get('wf-dgroup', 'all')};
+/* country tabs: Ireland and Northern Ireland share the Irish tab */
+const D_GROUPS = [['all','All'],['scotch','Scotch'],['irish','Irish'],['american','American'],['japanese','Japanese'],['australian','Australian'],['other','Other']];
+const GROUP_OF = {Scotland:'scotch', Ireland:'irish', 'Northern Ireland':'irish', USA:'american', Japan:'japanese', Australia:'australian'};
+const groupOf = w => GROUP_OF[w.country] || 'other';
+if (!D_GROUPS.some(g => g[0] === dstate.group)) dstate.group = 'all';
+const inGroup = w => dstate.group === 'all' || groupOf(w) === dstate.group;
 const D_AWARDS = {
   any:{label:'Any medal', test:w => w.medals.length > 0},
   dg:{label:'Double Gold or better', test:w => w.best >= 3},
@@ -1161,6 +1174,7 @@ const D_KEYS = ['country','region','type','peat','award','comp'];
 function dMatches(w, skip){
   const terms = norm(dstate.q).split(' ').filter(Boolean);
   if (!terms.every(t => w.hay.includes(t))) return false;
+  if (skip !== 'group' && !inGroup(w)) return false;
   for (const k of ['country','region','type','peat']) if (k !== skip && dstate[k].size && !dstate[k].has(w[k])) return false;
   if (skip !== 'award') for (const a of dstate.award) if (!D_AWARDS[a].test(w)) return false;
   if (skip !== 'comp' && dstate.comp.size && !w.comps.some(c => dstate.comp.has(c))) return false;
@@ -1232,15 +1246,19 @@ function dRow(w){
 function renderDram(){
   dstate.rendered = true;
   const W = BOTTLES;
-  dRail($('df-country'), 'country', tally(W, w => w.country), null, v => W.filter(w => w.country === v && dMatches(w, 'country')).length, CAP);
-  const pool = dstate.country.size ? W.filter(w => dstate.country.has(w.country)) : W;
-  dRail($('df-region'), 'region', tally(pool, w => w.region), null, v => W.filter(w => w.region === v && dMatches(w, 'region')).length, dstate.country.size ? 0 : CAP);
-  dRail($('df-type'), 'type', tally(W, w => w.type), null, v => W.filter(w => w.type === v && dMatches(w, 'type')).length, 8);
+  $('dGroups').innerHTML = D_GROUPS.map(([id, label]) => { const on = id === dstate.group, n = W.filter(w => (id === 'all' || groupOf(w) === id) && dMatches(w, 'group')).length;
+    return `<button class="dr-ctab" role="tab" type="button" data-dgroup="${id}" aria-selected="${on}" tabindex="${on ? 0 : -1}">${label}<span class="dr-n">${n}</span></button>`; }).join('');
+  const G = W.filter(inGroup);
+  dRail($('df-country'), 'country', tally(G, w => w.country), null, v => W.filter(w => w.country === v && dMatches(w, 'country')).length, CAP);
+  const pool = dstate.country.size ? G.filter(w => dstate.country.has(w.country)) : G;
+  dRail($('df-region'), 'region', tally(pool, w => w.region), null, v => W.filter(w => w.region === v && dMatches(w, 'region')).length, dstate.country.size || dstate.group !== 'all' && dstate.group !== 'other' ? 0 : CAP);
+  dRail($('df-type'), 'type', tally(G, w => w.type), null, v => W.filter(w => w.type === v && dMatches(w, 'type')).length, 8);
   dRail($('df-peat'), 'peat', [0,1,2,3], v => PEAT[v], v => W.filter(w => w.peat === v && dMatches(w, 'peat')).length, 0);
   dRail($('df-award'), 'award', Object.keys(D_AWARDS), v => D_AWARDS[v].label, v => W.filter(w => D_AWARDS[v].test(w) && dMatches(w, 'award')).length, 0);
   dRail($('df-comp'), 'comp', tally(W, w => w.comps), null, v => W.filter(w => w.comps.includes(v) && dMatches(w, 'comp')).length, CAP);
   const res = W.filter(w => dMatches(w)).sort(D_SORT[dstate.sort] || byName);
-  $('dCount').innerHTML = `<b>${res.length}</b> of ${W.length} bottles`;
+  const gl = dstate.group === 'all' ? '' : ' ' + D_GROUPS.find(g => g[0] === dstate.group)[1];
+  $('dCount').innerHTML = `<b>${res.length}</b> of ${G.length}${gl} bottles`;
   $('dReset').hidden = !(dstate.q || D_KEYS.some(k => dstate[k].size));
   const active = D_KEYS.reduce((a, k) => a + dstate[k].size, 0); $('dActive').textContent = active ? active + ' on' : '';
   $('dSort').value = dstate.sort;
@@ -1270,7 +1288,7 @@ function setDView(v){
   v === 'suppliers' ? renderSuppliers() : renderDram();
 }
 /* open Dram Finder on one bottle (from the Find card) */
-function showInDram(w){ dstate.q = w.name; $('dq').value = w.name; D_KEYS.forEach(k => dstate[k].clear()); dstate.limit = 30; selectTab('dram'); setDView('whiskies'); window.scrollTo({top:0, behavior:'smooth'}); }
+function showInDram(w){ setDGroup('all', true); dstate.q = w.name; $('dq').value = w.name; D_KEYS.forEach(k => dstate[k].clear()); dstate.limit = 30; selectTab('dram'); setDView('whiskies'); window.scrollTo({top:0, behavior:'smooth'}); }
 function renderDramHit(q){
   const w = q ? dramMatch(q) : null;
   $('dramHit').hidden = !w; if (!w) return;
@@ -1285,7 +1303,19 @@ $('dsq').addEventListener('input', e => { dstate.sq = e.target.value; renderSupp
 $('dSort').addEventListener('change', e => { dstate.sort = e.target.value; store.set('wf-dsort', dstate.sort); dstate.limit = 30; renderDram(); });
 $('dReset').addEventListener('click', () => { dstate.q = ''; $('dq').value = ''; D_KEYS.forEach(k => dstate[k].clear()); dstate.limit = 30; renderDram(); });
 $('dMore').addEventListener('click', () => { dstate.limit += 30; renderDram(); });
+function setDGroup(g, quiet){
+  if (g === dstate.group) return;
+  dstate.group = g; dstate.country.clear(); dstate.region.clear(); dstate.limit = 30; store.set('wf-dgroup', g);
+  if (!quiet) renderDram();
+}
+$('dGroups').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const i = D_GROUPS.findIndex(g => g[0] === dstate.group), n = D_GROUPS.length;
+  const next = D_GROUPS[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n][0];
+  setDGroup(next); const b = $('dGroups').querySelector(`[data-dgroup="${next}"]`); b.focus(); b.scrollIntoView({block:'nearest', inline:'nearest'});
+});
 $('p-dram').addEventListener('click', e => {
+  const gt = e.target.closest('[data-dgroup]'); if (gt) return setDGroup(gt.dataset.dgroup);
   const v = e.target.closest('[data-dview]'); if (v) return setDView(v.dataset.dview);
   const m = e.target.closest('[data-dmore]'); if (m){ const k = m.dataset.dmore; dstate.more.has(k) ? dstate.more.delete(k) : dstate.more.add(k); return k === 'skind' || k === 'scountry' ? renderSuppliers() : renderDram(); }
   const c = e.target.closest('[data-dk]');
