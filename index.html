@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Whisky Ratings Finder</title>
-<meta name="description" content="Search whisky ratings by name or bottle photo, browse 720 bottles with critic scores, medals and prices, and keep your own tasting log.">
+<meta name="description" content="Search whisky ratings by name or bottle photo, browse about 1,700 bottles with critic scores, medals, Whiskybase ratings and prices, and keep your own tasting log.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -238,11 +238,13 @@ input[type=range]{width:100%;accent-color:var(--amber);height:28px}
 .drawer:not([hidden]) ~ .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 /* dram finder */
 .dr-views{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.dr-ctabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1.5px solid var(--line);margin-bottom:14px}
+.dr-ctabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-bottom:14px}
 .dr-ctabs::-webkit-scrollbar{display:none}
-.dr-ctab{border:0;background:none;padding:8px 12px 7px;font:inherit;font-weight:600;font-size:14.5px;color:var(--ink-3);border-bottom:2.5px solid transparent;margin-bottom:-1.5px;cursor:pointer;white-space:nowrap}
-.dr-ctab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--amber)}
-.dr-ctab .dr-n{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--ink-3);margin-left:4px}
+.dr-ctab{flex:0 0 auto;font:inherit;font-weight:600;font-size:14.5px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:baseline;gap:6px}
+.dr-ctab:hover{border-color:var(--amber)}
+.dr-ctab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dr-ctab .dr-n{font-family:var(--mono);font-size:11.5px;font-weight:500;color:var(--ink-3)}
+.dr-ctab[aria-selected=true] .dr-n{color:var(--bg);opacity:.7}
 .dr-ctab:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
 .dr-search input{height:52px;font-size:18px;border:1.5px solid var(--amber)}
 .dr-filters{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
@@ -270,6 +272,7 @@ input[type=range]{width:100%;accent-color:var(--amber);height:28px}
 .dr-tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
 .dr-tag{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:4px;background:var(--surface-2);color:var(--ink-2)}
 .dr-tag.mine{background:var(--amber-soft);color:var(--ink)}
+.dr-tag.wb{background:var(--plat-soft);color:var(--ink)}
 .dr-stat{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px;color:var(--ink-3);white-space:nowrap}
 .dr-stat .abv{display:block;font-size:20px;color:var(--ink)}
 .dr-peat{display:inline-flex;gap:2px;margin-top:6px;align-items:center}
@@ -323,7 +326,7 @@ footer{color:var(--ink-3);font-size:13px;padding-block:0 40px}
 <header class="wrap">
   <div class="eyebrow">Scotch · Japanese · Australian <span class="offline" id="offline" hidden>· Offline</span></div>
   <h1>Whisky Ratings Finder</h1>
-  <p class="lede">Look up any bottle across critics, competitions, community scores and retailers, by name or from a photo of the label. Browse about 720 bottles in Dram Finder with their scores, medals and prices, and keep your own tasting notes alongside.</p>
+  <p class="lede">Look up any bottle across critics, competitions, community scores and retailers, by name or from a photo of the label. Browse about 1,700 bottles in Dram Finder with their scores, medals and prices, and keep your own tasting notes alongside.</p>
 </header>
 
 <nav class="tabs" aria-label="Sections">
@@ -428,6 +431,7 @@ footer{color:var(--ink-3);font-size:13px;padding-block:0 40px}
             <option value="community">Community rating</option>
             <option value="wf">Whiskyfun score</option>
             <option value="jm">Whisky Bible score</option>
+            <option value="wb">Whiskybase score</option>
             <option value="medals">Most medals</option>
             <option value="price">Cheapest (AUD)</option>
             <option value="abv-d">Strongest first</option>
@@ -457,6 +461,7 @@ footer{color:var(--ink-3);font-size:13px;padding-block:0 40px}
       <summary>About these ratings, medals and prices</summary>
       <p><b>Critic score</b> is the expert tasting score out of 100 published on Distiller, with the reviewer named. <b>Community</b> is Distiller's average user rating out of 5, with the number of ratings. Bottles not listed on Distiller show no scores.</p>
       <p><b>Whiskyfun</b> is Serge Valentin's score out of 100, linked to his tasting note, with the bottling or batch he tasted. <b>Jim Murray</b> is the Whisky Bible score out of 100 as quoted by a retailer or news site (the book isn't online), with the edition and where it was quoted. Batches vary, so a score for an older bottling is a guide, not a promise.</p>
+      <p><b>Whiskybase</b> is the member score out of 100 from Whiskybase's Top 1000 whiskies of all time, which only counts whiskies with 100 or more ratings. Most of the list is rare and older bottlings, so they appear here as their own entries tagged "Whiskybase Top 1000", without prices or tasting notes. A bottle here whose name matches a Top 1000 entry shows its score and rank; where several bottlings share a name, all their scores are shown.</p>
       <p><b>Medals</b> come from the major whisky competitions, including SFWSC, IWSC, ISC, the World Whiskies Awards, the Australian Distilled Spirits and International Spirits Awards, TWSC, the Irish, Canadian and New Zealand awards, the Spirits Business Masters and Meininger's ISW. Each medal links to the results page it came from. Not every competition publishes a searchable list of ordinary Gold, Silver and Bronze results, so "No medals found" means none were found in these sources, not that the bottle has never won.</p>
       <p><b>Where to buy</b> lists prices read from retailer websites on the date shown. Prices and stock change often, so confirm on the shop's site before buying.</p>
       <p id="dSnap"></p>
@@ -1100,7 +1105,7 @@ $('bands').innerHTML = BANDS.map((b, i) => {
 }).join('');
 
 /* =====================================================================
-   DRAM FINDER: about 720 bottles with critic and community scores,
+   DRAM FINDER: about 1,700 bottles (including the Whiskybase Top 1000) with critic and community scores,
    competition medals, retailer prices and a bottler/shop directory.
    Data lives in dram-data.js (a snapshot of the Dram Finder artifact).
    ===================================================================== */
@@ -1134,7 +1139,30 @@ function mkBottle(r, i, origin){
   w.hay = ' ' + norm([name, distillery, town, region, country, type, notes, bottler, ...w.medals.map(x => [DRAM.COMP[x.comp], DRAM.LEVEL[x.lvl], x.note, DRAM.SRC[x.src][0]].join(' ')), w.wf ? 'whiskyfun wf' + Math.floor(w.wf.score) + ' serge' : '', w.jm ? 'whisky bible jim murray jm' + Math.floor(w.jm.score) : ''].join(' ')) + ' ';
   return w;
 }
-const BOTTLES = [...DRAM.core.map((r, i) => mkBottle(r, i, 'c')), ...DRAM.added.map((r, i) => mkBottle(r, i, 'r'))];
+/* Whiskybase "Top 1000 whiskies of all time" (member scores, 100+ ratings each).
+   A finder bottle whose name matches an entry gets its score; the rest become rows of their own. */
+const WB_URL = safeUrl(DRAM.wbUrl) || 'https://www.whiskybase.com/en-en-highest-rated-whisky';
+const wbNorm = s => String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/\b(\d+)-year-old\b/g, '$1').replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const WB_BY_NAME = new Map();
+(DRAM.wb || []).forEach(x => { const k = wbNorm(x[1]); if (!WB_BY_NAME.has(k)) WB_BY_NAME.set(k, []); WB_BY_NAME.get(k).push(x); });
+const wbHay = w => w.wb ? ' whiskybase wb top 1000 ' + w.wb.map(x => 'wb' + Math.floor(x.score)).join(' ') + ' ' : '';
+const OWN = [...DRAM.core.map((r, i) => mkBottle(r, i, 'c')), ...DRAM.added.map((r, i) => mkBottle(r, i, 'r'))];
+const WB_TAKEN = new Set();
+OWN.forEach(w => {
+  const m = WB_BY_NAME.get(wbNorm(w.name));
+  w.wb = m ? m.map(([rank, name, score]) => ({rank, score, name})) : null;
+  w.wbExact = !!(m && m.length === 1);
+  if (w.wbExact) WB_TAKEN.add(m[0][0]);
+  w.hay += wbHay(w);
+});
+const WB_ROWS = (DRAM.wb || []).filter(x => !WB_TAKEN.has(x[0])).map(([rank, name, score, dist, country, region, type, age]) => {
+  const w = {id:'wb' + rank, origin:'wb', name, distillery:dist || 'Undisclosed', town:'', country, type, abv:null, age, peat:null, region:region || '', bottler:'', srcUrl:'', key:'wb-' + rank + '-' + keyOf(name),
+    notes:`Whiskybase Top 1000: ranked #${rank} of 1000, with a member score of ${score.toFixed(2)}/100.`, d:null, medals:[], best:0, comps:[], offers:[], checked:'', aud:Infinity, wf:null, jm:null,
+    wb:[{rank, score, name}], wbExact:true, n:norm(name)};
+  w.hay = ' ' + norm([name, w.distillery, region, country, type, w.notes].join(' ')) + ' ' + wbHay(w);
+  return w;
+});
+const BOTTLES = [...OWN, ...WB_ROWS];
 const SUPPLIERS = DRAM.suppliers.map(([name, kind, country, city, about, ships, url]) => ({name, kind, country, city, about, ships, url:safeUrl(url), hay:norm([name, kind, country, city, about, ships].join(' '))}));
 const tastedOf = w => tastings.filter(t => norm(t.name) === w.n).sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
 
@@ -1167,6 +1195,8 @@ const D_AWARDS = {
   u4:{label:'Community 4.0+', test:w => w.d && w.d.comm >= 4},
   wf85:{label:'Whiskyfun 85+', test:w => w.wf && w.wf.score >= 85},
   jm90:{label:'Whisky Bible 90+', test:w => w.jm && w.jm.score >= 90},
+  wb:{label:'Whiskybase Top 1000', test:w => !!w.wb},
+  wb90:{label:'Whiskybase 90+', test:w => !!(w.wb && w.wb.some(x => x.score >= 90))},
   buy:{label:'Has Australian price', test:w => w.aud < Infinity},
   mine:{label:'In my tastings', test:w => !!tastedOf(w)}
 };
@@ -1181,6 +1211,7 @@ function dMatches(w, skip){
   return true;
 }
 const byName = (a, b) => a.name.localeCompare(b.name);
+const wbBest = w => w.wb ? Math.max(...w.wb.map(x => x.score)) : 0;
 const D_SORT = {
   name:byName,
   critic:(a, b) => ((b.d && b.d.expert) || 0) - ((a.d && a.d.expert) || 0) || byName(a, b),
@@ -1191,7 +1222,8 @@ const D_SORT = {
   price:(a, b) => a.aud - b.aud || byName(a, b),
   'abv-d':(a, b) => (b.abv || 0) - (a.abv || 0) || byName(a, b),
   'abv-a':(a, b) => (a.abv || 99) - (b.abv || 99) || byName(a, b),
-  peat:(a, b) => b.peat - a.peat || byName(a, b),
+  wb:(a, b) => wbBest(b) - wbBest(a) || byName(a, b),
+  peat:(a, b) => (b.peat ?? -1) - (a.peat ?? -1) || byName(a, b),
   country:(a, b) => a.country.localeCompare(b.country) || byName(a, b)
 };
 const tally = (arr, f) => { const m = new Map(); arr.forEach(x => { const v = f(x); (Array.isArray(v) ? v : [v]).forEach(y => { if (y !== '' && y != null) m.set(y, (m.get(y) || 0) + 1); }); }); return [...m.keys()].sort((a, b) => m.get(b) - m.get(a) || String(a).localeCompare(String(b))); };
@@ -1224,19 +1256,27 @@ function dRow(w){
     return u ? `<a class="dr-medal ${m.lvl}" href="${u}" target="_blank" rel="noopener" title="${esc(s[0])}">${t}</a>` : `<span class="dr-medal ${m.lvl}" title="${esc(s[0])}">${t}</span>`; }).join('')}</span>` : `<span class="dr-none">No medals found in covered sources</span>`;
   const offers = w.offers.length ? w.offers.slice().sort((a, b) => a.currency === b.currency ? a.price - b.price : a.currency === 'AUD' ? -1 : b.currency === 'AUD' ? 1 : 0).map(o => { const u = safeUrl(o.url), nm = esc(o.store) + (o.size ? ` <small class="hint">· ${esc(o.size)}</small>` : '');
     return `<span class="dr-offer">${u ? `<a href="${u}" target="_blank" rel="noopener">${nm}</a>` : `<span>${nm}</span>`}<span class="p">${money(o.price, o.currency)}</span></span>`; }).join('') + (w.checked ? `<small class="hint">Checked ${esc(w.checked)}. Confirm on the shop's site.</small>` : '') : `<span class="dr-none">No prices collected yet</span>`;
+  const wbLink = `<a href="${WB_URL}" target="_blank" rel="noopener">Whiskybase Top 1000</a>`;
+  const wb = !w.wb ? `<span class="dr-none">Not in the Whiskybase Top 1000</span>`
+    : w.wbExact ? `<span class="dr-v"><b>${w.wb[0].score.toFixed(2)}</b><small>/100</small> <small>· #${w.wb[0].rank} in ${wbLink}</small></span>`
+    : `<span class="dr-v"><small>Several Top 1000 bottlings share this name; yours may be one of them: </small>${w.wb.map(x => `<b>${x.score.toFixed(2)}</b><small> (#${x.rank})</small>`).join(', ')} <small>· ${wbLink}</small></span>`;
+  const wbNote = !w.wb || w.origin === 'wb' ? '' : w.wbExact ? ` Whiskybase: ${w.wb[0].score.toFixed(2)}/100, #${w.wb[0].rank} in the Top 1000.`
+    : ` Whiskybase: Top 1000 bottlings under this name score ${Math.min(...w.wb.map(x => x.score)).toFixed(2)}–${Math.max(...w.wb.map(x => x.score)).toFixed(2)}/100.`;
+  const notes = (w.notes || '') + wbNote;
   const t = tastedOf(w);
   return `<li class="dr-row">
     <div style="min-width:0"><h3>${dhl(w.name)}</h3>
       <p class="dr-where"><strong>${dhl(w.distillery)}</strong>${w.bottler ? ' · bottled by ' + dhl(w.bottler) : ''}${w.town ? ' · ' + dhl(w.town) + ',' : ' ·'} ${dhl(w.region)}${w.region && w.country ? ', ' : ''}${dhl(w.country)}</p></div>
-    <div class="dr-stat"><span class="abv">${w.abv != null ? w.abv.toFixed(1) + '%' : '—'}</span>${w.age ? w.age + ' yrs' : 'NAS'}
-      <span class="dr-peat" title="${PEAT[w.peat]}" aria-label="${PEAT[w.peat]}">${[1,2,3].map(i => `<i class="${i <= w.peat ? 'on' : ''}"></i>`).join('')}</span></div>
-    ${w.notes ? `<p class="dr-notes">${dhl(w.notes)}</p>` : ''}
-    <div class="dr-tags">${w.type ? `<span class="dr-tag">${esc(w.type)}</span>` : ''}<span class="dr-tag">${PEAT[w.peat]}</span>${t ? `<span class="dr-tag mine">My score ${t.score}</span>` : ''}</div>
+    <div class="dr-stat"><span class="abv">${w.abv != null ? w.abv.toFixed(1) + '%' : '—'}</span>${w.age ? w.age + ' yrs' : w.origin === 'wb' ? '' : 'NAS'}
+      ${w.peat == null ? '' : `<span class="dr-peat" title="${PEAT[w.peat]}" aria-label="${PEAT[w.peat]}">${[1,2,3].map(i => `<i class="${i <= w.peat ? 'on' : ''}"></i>`).join('')}</span>`}</div>
+    ${notes ? `<p class="dr-notes">${dhl(notes)}</p>` : ''}
+    <div class="dr-tags">${w.type ? `<span class="dr-tag">${esc(w.type)}</span>` : ''}${w.peat == null ? '' : `<span class="dr-tag">${PEAT[w.peat]}</span>`}${w.origin === 'wb' ? '<span class="dr-tag wb">Whiskybase Top 1000</span>' : ''}${t ? `<span class="dr-tag mine">My score ${t.score}</span>` : ''}</div>
     <div class="dr-ratings">
       <div class="dr-r"><span class="dr-k">Critic score</span>${critic}</div>
       <div class="dr-r"><span class="dr-k">Community</span>${comm}</div>
       <div class="dr-r"><span class="dr-k">Whiskyfun</span>${wf}</div>
       ${jm ? `<div class="dr-r"><span class="dr-k">Jim Murray</span>${jm}</div>` : ''}
+      <div class="dr-r"><span class="dr-k">Whiskybase</span>${wb}</div>
       <div class="dr-r full"><span class="dr-k">Medals</span>${med}</div>
       <div class="dr-r full"><span class="dr-k">Where to buy</span><span style="display:grid">${offers}</span></div>
     </div>
@@ -1293,7 +1333,7 @@ function renderDramHit(q){
   const w = q ? dramMatch(q) : null;
   $('dramHit').hidden = !w; if (!w) return;
   const best = w.medals.slice().sort((a, b) => (D_RANK[b.lvl] || 0) - (D_RANK[a.lvl] || 0) || b.year - a.year)[0];
-  const facts = [w.d && w.d.expert != null ? `Critic <b>${w.d.expert}</b>/100` : '', w.d && w.d.comm != null ? `Community <b>${w.d.comm.toFixed(2)}</b>/5` : '', w.wf ? `Whiskyfun <b>${w.wf.score}</b>` : '', w.jm ? `Whisky Bible <b>${w.jm.score}</b>` : '',
+  const facts = [w.d && w.d.expert != null ? `Critic <b>${w.d.expert}</b>/100` : '', w.d && w.d.comm != null ? `Community <b>${w.d.comm.toFixed(2)}</b>/5` : '', w.wf ? `Whiskyfun <b>${w.wf.score}</b>` : '', w.jm ? `Whisky Bible <b>${w.jm.score}</b>` : '', w.wb && w.wbExact ? `Whiskybase <b>${w.wb[0].score.toFixed(2)}</b> (#${w.wb[0].rank})` : '',
     best ? `<b>${esc(DRAM.LEVEL[best.lvl])}</b> ${esc(DRAM.COMP[best.comp])} ${best.year}${w.medals.length > 1 ? ` +${w.medals.length - 1}` : ''}` : '', w.aud < Infinity ? `From <b>${money(w.aud, 'AUD')}</b>` : ''].filter(Boolean);
   $('dramHit').innerHTML = `<div style="min-width:0"><div class="eyebrow">In Dram Finder</div><div class="nm">${esc(w.name)}</div><div class="facts">${facts.length ? facts.map(f => `<span>${f}</span>`).join('') : '<span>Scores not collected yet</span>'}</div></div><button class="btn small" type="button" data-dshow="${esc(w.id)}">Scores, medals &amp; prices</button>`;
 }
@@ -1339,7 +1379,8 @@ $('dCount').innerHTML = ''; $('dramCount').textContent = BOTTLES.length ? ' ' + 
 $('dSnap').textContent = DRAM.snapshot ? `Scores, medals and prices as collected up to ${fmtDate(DRAM.snapshot)}.` : '';
 $('dSources').innerHTML = Object.values(DRAM.SRC).map(([t, u]) => { const s = safeUrl(u); return `<li>${s ? `<a href="${s}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t)}</li>`; }).join('') + '<li><a href="https://distiller.com" target="_blank" rel="noopener">Distiller</a>: critic and community scores, linked on each bottle</li>' +
   '<li><a href="https://www.whiskyfun.com" target="_blank" rel="noopener">Whiskyfun (Serge Valentin)</a>: tasting scores, linked on each bottle</li>' +
-  '<li><a href="https://www.whiskybible.com" target="_blank" rel="noopener">Jim Murray\'s Whisky Bible</a>: scores as quoted by retailers and news sites</li>';
+  '<li><a href="https://www.whiskybible.com" target="_blank" rel="noopener">Jim Murray\'s Whisky Bible</a>: scores as quoted by retailers and news sites</li>' +
+  `<li><a href="${WB_URL}" target="_blank" rel="noopener">Whiskybase Top 1000</a>: member scores (only whiskies with 100+ ratings), shown on matching bottles</li>`;
 
 /* ---------- tabs ---------- */
 function selectTab(id){
