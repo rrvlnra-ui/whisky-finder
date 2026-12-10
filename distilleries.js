@@ -1,6 +1,6 @@
 /* Distilleries and brands used to recognise labels in photos and to suggest
    names in the tasting log. Format: [name, country, region, ...aliases]
-   country: SC Scotland · JP Japan · AU Australia
+   country: SC Scotland · IE Ireland · JP Japan · AU Australia
    Aliases are other spellings or brand names found on labels. */
 window.DISTILLERIES = [
  /* ---------- Scotland: Speyside ---------- */
@@ -144,6 +144,43 @@ window.DISTILLERIES = [
  ['Cadenhead','SC','Bottler','Cadenhead\'s'],
  ['Scotch Malt Whisky Society','SC','Bottler','SMWS'],
  ['Hunter Laing','SC','Bottler','Old Malt Cask'],
+ /* ---------- Ireland and Northern Ireland ---------- */
+ ['Midleton','IE','Cork','Jameson','Redbreast','Green Spot','Yellow Spot','Red Spot','Powers','Midleton Very Rare','Barry Crockett','Spot Whiskey'],
+ ['Bushmills','IE','Antrim','Old Bushmills','Black Bush'],
+ ['Cooley','IE','Louth','Connemara','Tyrconnell'],
+ ['Kilbeggan Distillery','IE','Westmeath'],
+ ['Teeling','IE','Dublin','Teeling Whiskey'],
+ ['Roe & Co','IE','Dublin','Roe and Co'],
+ ['Pearse Lyons','IE','Dublin'],
+ ['Dublin Liberties','IE','Dublin','The Dublin Liberties','Dead Rabbit'],
+ ['Tullamore D.E.W.','IE','Offaly','Tullamore Dew','Tullamore'],
+ ['Dingle','IE','Kerry','Dingle Distillery'],
+ ['West Cork Distillers','IE','Cork','West Cork'],
+ ['Clonakilty','IE','Cork'],
+ ['Waterford','IE','Waterford','Waterford Distillery'],
+ ['Walsh Whiskey','IE','Carlow','Writers Tears','Writer\'s Tears','The Irishman'],
+ ['Slane','IE','Meath','Slane Irish Whiskey'],
+ ['Glendalough','IE','Wicklow'],
+ ['Fercullen','IE','Wicklow','Powerscourt'],
+ ['Boann','IE','Meath','The Whistler'],
+ ['Great Northern','IE','Louth'],
+ ['Killowen','IE','Down'],
+ ['Echlinville','IE','Down','Dunvilles','Dunville\'s'],
+ ['Hinch','IE','Down','Hinch Distillery'],
+ ['Copeland','IE','Down','Copeland Distillery'],
+ ['Titanic Distillers','IE','Belfast','Titanic'],
+ ['McConnell\'s','IE','Belfast','McConnells'],
+ ['Achill Island','IE','Mayo','Irish American'],
+ ['Lough Gill','IE','Sligo','Athrú'],
+ ['Ardara','IE','Donegal','Ardara Distillery'],
+ ['Sliabh Liag','IE','Donegal','Silkie'],
+ ['Tipperary Boutique','IE','Tipperary'],
+ ['Egan\'s','IE','Offaly','Egans'],
+ ['Method and Madness','IE','Cork'],
+ ['Blackwater','IE','Waterford','Blackwater Distillery'],
+ ['Shed Distillery','IE','Leitrim','Drumshanbo'],
+ ['Craft Irish Whiskey Co','IE','Dublin','The Craft Irish Whiskey Co','Devil\'s Keep'],
+ ['Bow Street','IE','Dublin','Jameson Bow Street'],
  /* ---------- Japan ---------- */
  ['Yamazaki','JP','Suntory','山崎'],
  ['Hakushu','JP','Suntory','白州'],
